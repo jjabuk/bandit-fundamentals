@@ -33,7 +33,20 @@ Replications. A single trajectory is one draw from a noisy process; the shape th
 
 ### `policies/random_policy.py`, `policies/oracle.py`
 
-The floor and the ceiling, not real policies — they exist to prove the harness itself is trustworthy before any real policy is judged against it. `tests/test_scaffold.py` pins this down: the oracle's regret is identically zero, the random policy's regret grows linearly in T. If either of those stops being true, the bug is in the harness, not in whichever real policy is being tested against it.
+The floor and the ceiling, not real policies — they exist to prove the harness itself is trustworthy before any real policy is judged against it. The oracle's regret is identically zero, the random policy's regret grows linearly in T. If either of those stops being true, the bug is in the harness, not in whichever real policy is being tested against it.
+
+<p align="center">
+  <img src="figures/trajectories.svg" width="90%" alt="Bubble chart of random and oracle policy trajectories">
+</p>
+
+Same two policies, seen instead of measured: 120 pulls each, bubble size is the revenue a pull earned (0 draws as a miss, marked ×). Random scatters across all five prices with no memory of what happened last time. Oracle never leaves €12 — every point is jittered slightly so 120 pulls at one price don't stack into an unreadable solid bar, but the row itself never moves.
+
+<p align="center">
+  <img src="figures/random_evolution.svg" width="46%" alt="Random policy: price, revenue and cumulative regret over 120 trials">
+  <img src="figures/oracle_evolution.svg" width="46%" alt="Oracle policy: price, revenue and cumulative regret over 120 trials">
+</p>
+
+The same 120 trials again, this time one policy per figure, three panels stacked on a shared axis: what it chose, what that pull earned, and what it has cost so far against the true optimum. Both regret panels share the same 0-to-worst-case scale, so oracle's flat line sitting at the bottom of the axis and random's ramp climbing toward the top is the comparison, even though they're two separate files.
 
 ## Not here yet
 
@@ -56,6 +69,10 @@ Python/R split elsewhere in the portfolio, no `reticulate`:
 ```
 uv run python scripts/export_environment.py
 Rscript r/plot_conversion_curve.R
+
+uv run python scripts/export_trajectories.py
+Rscript r/plot_trajectories.R
+Rscript r/plot_evolution.R
 ```
 
 Needs R with `ggplot2`, `scales`, and `svglite`. `r/common.R` carries the

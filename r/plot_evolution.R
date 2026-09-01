@@ -1,0 +1,70 @@
+# Reads data/trajectories.csv and draws, separately for each policy, three
+# stacked panels over the same trial axis: what it chose, what that pull
+# earned, and what it has cost so far against the true optimum. One figure
+# per policy -- random and oracle don't share an axis here, on purpose,
+# since the point is to read each policy's own story top to bottom rather
+# than compare positions across two panels the way the bubble chart does.
+source("r/common.R")
+
+traj <- read.csv("data/trajectories.csv")
+
+metric_levels <- c("price pulled (€)", "revenue this trial (€)", "cumulative regret (€)")
+
+to_long <- function(d) {
+  rbind(
+    data.frame(t = d$t, metric = metric_levels[1], value = d$price),
+    data.frame(t = d$t, metric = metric_levels[2], value = d$revenue),
+    data.frame(t = d$t, metric = metric_levels[3], value = d$cum_regret)
+  )
+}
+
+# free_y on a genuinely constant series (oracle's price and regret never
+# move) collapses the panel to a hairline range -- ggplot has no way to
+# know 0.0000 apart is "actually zero" versus "just very precise". Anchor
+# every panel to the same, sensible range across BOTH policies' figures:
+# 0-18 for price and revenue (the environment's own bounds), 0 to random's
+# worst regret for the regret panel, so oracle's flat zero and random's
+# climbing ramp are visually the same axis even though they're saved to
+# two different files.
+anchors <- data.frame(
+  t = traj$t[1],
+  metric = factor(metric_levels, levels = metric_levels),
+  value = c(min(traj$price), 0, 0)
+)
+anchors_hi <- data.frame(
+  t = traj$t[1],
+  metric = factor(metric_levels, levels = metric_levels),
+  value = c(max(traj$price), max(traj$price), max(traj$cum_regret))
+)
+
+plot_evolution <- function(policy_name, title, line_colour, out_file) {
+  d <- subset(traj, policy == policy_name)
+  m <- to_long(d)
+  m$metric <- factor(m$metric, levels = metric_levels)
+
+  price_panel <- subset(m, metric == metric_levels[1])
+  revenue_panel <- subset(m, metric == metric_levels[2])
+  regret_panel <- subset(m, metric == metric_levels[3])
+
+  g <- ggplot(m, aes(t, value)) +
+    geom_blank(data = anchors) +
+    geom_blank(data = anchors_hi) +
+    geom_line(data = price_panel, colour = pal$mid, linewidth = 0.5) +
+    geom_point(data = price_panel, colour = pal$main, size = 1.4) +
+    geom_col(data = revenue_panel, fill = pal$main, width = 0.7) +
+    geom_line(data = regret_panel, colour = line_colour, linewidth = 1) +
+    facet_wrap(~metric, ncol = 1, scales = "free_y", strip.position = "left") +
+    labs(title = title, x = "trial", y = NULL,
+         caption = "bandit-fundamentals.") +
+    theme(strip.placement = "outside")
+
+  svglite::svglite(out_file, width = 7.5, height = 6)
+  print(g)
+  dev.off()
+  cat("wrote", out_file, "\n")
+}
+
+plot_evolution("random", "Random, trial by trial — no memory, regret climbs like a ramp",
+               pal$accent, "figures/random_evolution.svg")
+plot_evolution("oracle", "Oracle, trial by trial — always €12, regret stays flat at zero",
+               pal$main, "figures/oracle_evolution.svg")

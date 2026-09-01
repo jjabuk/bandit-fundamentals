@@ -1,0 +1,57 @@
+"""One run of random and one run of oracle, step by step -- not regret
+alone, the actual sequence of arms pulled, whether each pull converted,
+and the running cost of every choice against the true optimum.
+"""
+
+import csv
+import os
+
+import numpy as np
+
+from bandits.environment import PricingBandit
+from bandits.policies import OraclePolicy, RandomPolicy
+from bandits.regret import cumulative_regret
+
+T = 120
+
+
+def run_one(policy_factory, seed: int, name: str) -> list[dict]:
+    rng = np.random.default_rng(seed)
+    env = PricingBandit(rng=rng)
+    policy = policy_factory(rng)
+    arms = np.empty(T, dtype=int)
+    rows = []
+    for t in range(T):
+        arm = policy.select_arm()
+        converted, revenue = env.pull(arm)
+        policy.update(arm, converted, revenue)
+        arms[t] = arm
+        rows.append(
+            {
+                "t": t + 1,
+                "policy": name,
+                "price": float(env.prices[arm]),
+                "converted": int(converted),
+                "revenue": revenue,
+            }
+        )
+    for row, regret in zip(rows, cumulative_regret(arms)):
+        row["cum_regret"] = regret
+    return rows
+
+
+def main() -> None:
+    os.makedirs("data", exist_ok=True)
+    rows = run_one(lambda rng: RandomPolicy(5, rng=rng), seed=0, name="random")
+    rows += run_one(lambda rng: OraclePolicy(), seed=1, name="oracle")
+
+    fields = ["t", "policy", "price", "converted", "revenue", "cum_regret"]
+    with open("data/trajectories.csv", "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"wrote data/trajectories.csv ({len(rows)} rows)")
+
+
+if __name__ == "__main__":
+    main()
