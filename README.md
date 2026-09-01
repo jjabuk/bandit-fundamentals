@@ -13,7 +13,9 @@ revenue anyway. The best arm is not the one that converts most often.
 Revenue (`price` × `conversion`) is the quantity that matters, and it's what
 regret is measured against — not conversion on its own.
 
-![Conversion curve for the pricing bandit](figures/conversion_curve.svg)
+<p align="center">
+  <img src="figures/conversion_curve.svg" width="70%" alt="Conversion curve for the pricing bandit">
+</p>
 
 ## What's here so far: the environment, the harness, and two reference policies
 
