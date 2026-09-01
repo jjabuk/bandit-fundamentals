@@ -20,8 +20,8 @@ traj$policy <- factor(traj$policy, levels = c("random", "oracle"),
 # Fixed seed: this is a figure, not a simulation, so it has to draw the same
 # every time it's rendered.
 set.seed(1)
-traj$t_j <- traj$t + runif(nrow(traj), -0.8, 0.8)
-traj$price_j <- traj$price + runif(nrow(traj), -0.6, 0.6)
+traj$t_j <- traj$t + runif(nrow(traj), -0.3, 0.3)
+traj$price_j <- traj$price + runif(nrow(traj), -0.3, 0.3)
 
 hits <- subset(traj, revenue > 0)
 
