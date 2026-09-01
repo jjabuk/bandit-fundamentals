@@ -13,7 +13,7 @@ revenue anyway. The best arm is not the one that converts most often.
 Revenue (`price` × `conversion`) is the quantity that matters, and it's what
 regret is measured against — not conversion on its own.
 
-![Conversion curve for the pricing bandit](figures/conversion_curve.png)
+![Conversion curve for the pricing bandit](figures/conversion_curve.svg)
 
 ## What's here so far: the environment, the harness, and two reference policies
 
@@ -46,3 +46,15 @@ estimation.
 ```
 uv sync
 ```
+
+The hero figure is the one piece not in Python. Python computes the
+environment's numbers and hands them to R as a CSV — same seam as the
+Python/R split elsewhere in the portfolio, no `reticulate`:
+
+```
+uv run python scripts/export_environment.py
+Rscript r/plot_conversion_curve.R
+```
+
+Needs R with `ggplot2`, `scales`, and `svglite`. `r/common.R` carries the
+plot theme (`my_theme()`).

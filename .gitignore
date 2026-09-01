@@ -17,6 +17,9 @@ venv/
 .ruff_cache/
 .mypy_cache/
 
+# Generated, reproducible from scripts/export_environment.py
+data/
+
 # macOS
 .DS_Store
 
