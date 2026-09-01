@@ -13,7 +13,7 @@ suppressMessages({
 })
 
 pal <- list(
-  ink = "#2b2420", main = "#1d6f78", accent = "#c1440e",
+  ink = "#2b2420", main = "#1d6f78", accent = "#c1440e", gold = "#c99a2e",
   mid = "#a89f91", light = "#ece4d8", grid = "#e6e0d4"
 )
 

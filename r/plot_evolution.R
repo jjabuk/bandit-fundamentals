@@ -1,9 +1,9 @@
 # Reads data/trajectories.csv and draws, separately for each policy, three
 # stacked panels over the same trial axis: what it chose, what that pull
 # earned, and what it has cost so far against the true optimum. One figure
-# per policy -- random and oracle don't share an axis here, on purpose,
-# since the point is to read each policy's own story top to bottom rather
-# than compare positions across two panels the way the bubble chart does.
+# per policy -- they don't share an axis here, on purpose, since the point
+# is to read each policy's own story top to bottom rather than compare
+# positions across panels the way the bubble chart does.
 source("r/common.R")
 
 traj <- read.csv("data/trajectories.csv")
@@ -68,3 +68,47 @@ plot_evolution("random", "Random, trial by trial — no memory, regret climbs li
                pal$accent, "figures/random_evolution.svg")
 plot_evolution("oracle", "Oracle, trial by trial — always €12, regret stays flat at zero",
                pal$main, "figures/oracle_evolution.svg")
+
+# Three constant exploration rates, same seed, side by side instead of one
+# rate charted next to the boundary cases (epsilon=0 and epsilon=1) that
+# the tests use -- epsilon=0.1 and epsilon=0.9 are both real settings
+# someone might actually pick, not edge cases chosen to break the policy.
+eps_traj <- subset(traj, policy %in% c("epsilon_0.1", "epsilon_0.5", "epsilon_0.9"))
+eps_traj$eps_label <- factor(
+  sub("^epsilon_", "ε = ", eps_traj$policy),
+  levels = c("ε = 0.1", "ε = 0.5", "ε = 0.9")
+)
+
+to_long_grid <- function(d) {
+  rbind(
+    data.frame(t = d$t, eps_label = d$eps_label, metric = metric_levels[1], value = d$price),
+    data.frame(t = d$t, eps_label = d$eps_label, metric = metric_levels[2], value = d$revenue),
+    data.frame(t = d$t, eps_label = d$eps_label, metric = metric_levels[3], value = d$cum_regret)
+  )
+}
+
+m2 <- to_long_grid(eps_traj)
+m2$metric <- factor(m2$metric, levels = metric_levels)
+
+price_panel2 <- subset(m2, metric == metric_levels[1])
+revenue_panel2 <- subset(m2, metric == metric_levels[2])
+regret_panel2 <- subset(m2, metric == metric_levels[3])
+
+g2 <- ggplot(m2, aes(t, value)) +
+  geom_line(data = price_panel2, colour = pal$mid, linewidth = 0.5) +
+  geom_point(data = price_panel2, colour = pal$main, size = 1.1) +
+  geom_col(data = revenue_panel2, fill = pal$main, width = 0.7) +
+  geom_line(data = regret_panel2, colour = pal$gold, linewidth = 1) +
+  facet_grid(metric ~ eps_label, scales = "free_y", switch = "y") +
+  labs(
+    title = "Epsilon-greedy at three exploration rates, same seed, same 120 trials",
+    subtitle = "Low epsilon can lock onto the wrong arm; high epsilon just pays exploration tax forever",
+    x = "trial", y = NULL,
+    caption = "Common random numbers across the three runs -- differences are epsilon, not luck. bandit-fundamentals."
+  ) +
+  theme(strip.placement = "outside")
+
+svglite::svglite("figures/epsilon_comparison.svg", width = 10.5, height = 6.4)
+print(g2)
+dev.off()
+cat("wrote figures/epsilon_comparison.svg\n")

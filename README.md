@@ -17,7 +17,7 @@ regret is measured against — not conversion on its own.
   <img src="figures/conversion_curve.svg" width="70%" alt="Conversion curve for the pricing bandit">
 </p>
 
-## What's here so far: the environment, the harness, and two reference policies
+## What's here so far
 
 ### `environment.py`
 
@@ -48,11 +48,20 @@ Same two policies, seen instead of measured: 120 pulls each, bubble size is the 
 
 The same 120 trials again, this time one policy per figure, three panels stacked on a shared axis: what it chose, what that pull earned, and what it has cost so far against the true optimum. Both regret panels share the same 0-to-worst-case scale, so oracle's flat line sitting at the bottom of the axis and random's ramp climbing toward the top is the comparison, even though they're two separate files.
 
+### `policies/epsilon_greedy.py`
+
+The first real policy — explores with probability epsilon, otherwise plays the best mean seen so far. `tests/test_epsilon_greedy.py` pins down the two edges where it collapses into something else: `epsilon=1` has to match the random policy's regret within noise, `epsilon=0` has to lock onto whichever arm it happens to pull first and never leave, whatever that pull returned.
+
+<p align="center">
+  <img src="figures/epsilon_comparison.svg" width="95%" alt="Epsilon-greedy at three exploration rates: price, revenue and cumulative regret over 120 trials">
+</p>
+
+Three constant exploration rates, not one rate charted next to the boundary cases the tests use — `epsilon=0` and `epsilon=1` are edges chosen to be provable, not settings anyone would run. `epsilon=0.1`, `0.5` and `0.9` are all real choices, same seed across the three so the differences are epsilon, not luck. What this run actually shows: **0.1 locks onto €10** — the highest-converting arm, not the most profitable one — within the first handful of trials, and ten percent exploration over 120 trials never digs it back out (final regret ≈200). **0.9 explores well** but pays for it almost every single trial (final regret ≈238, worse than 0.1). **0.5 comes out lowest here** (≈161) — not because 0.5 is some optimal rate, but because in this run it explores enough to escape the €10 trap without paying 0.9's constant tax. Across ten seeds, roughly half of the low-epsilon runs settle on €10 the same way — this isn't a fluke of one draw, and neither is the ordering between the three necessarily general: it's what a fixed exploration rate actually costs, seen rather than asserted.
+
 ## Not here yet
 
-Epsilon-greedy, UCB1 and Thompson sampling, and the tests that pin down
-their specific correctness properties: `epsilon=1` has to reduce to the
-random policy; a Thompson sampling posterior has to match
+UCB1 and Thompson sampling, and the tests that pin down their specific
+correctness properties: a Thompson sampling posterior has to match
 `Beta(1+successes, 1+failures)` exactly, because that's arithmetic, not
 estimation.
 
