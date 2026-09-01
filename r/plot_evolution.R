@@ -69,15 +69,15 @@ plot_evolution("random", "Random, trial by trial — no memory, regret climbs li
 plot_evolution("oracle", "Oracle, trial by trial — always €12, regret stays flat at zero",
                pal$main, "figures/oracle_evolution.svg")
 
-# Three constant exploration rates, same seed, side by side instead of one
-# rate charted next to the boundary cases (epsilon=0 and epsilon=1) that
-# the tests use -- epsilon=0.1 and epsilon=0.9 are both real settings
-# someone might actually pick, not edge cases chosen to break the policy.
-eps_traj <- subset(traj, policy %in% c("epsilon_0.1", "epsilon_0.5", "epsilon_0.9"))
-eps_traj$eps_label <- factor(
-  sub("^epsilon_", "ε = ", eps_traj$policy),
-  levels = c("ε = 0.1", "ε = 0.5", "ε = 0.9")
-)
+# Three constant exploration rates plus one decaying schedule, same seed,
+# side by side instead of one rate charted next to the boundary cases
+# (epsilon=0 and epsilon=1) that the tests use -- epsilon=0.1 and
+# epsilon=0.9 are both real settings someone might actually pick, not
+# edge cases chosen to break the policy.
+eps_policies <- c("epsilon_0.1", "epsilon_0.5", "epsilon_0.9", "epsilon_decay")
+eps_labels <- c("ε = 0.1", "ε = 0.5", "ε = 0.9", "ε = 1/t")
+eps_traj <- subset(traj, policy %in% eps_policies)
+eps_traj$eps_label <- factor(eps_traj$policy, levels = eps_policies, labels = eps_labels)
 
 to_long_grid <- function(d) {
   rbind(
@@ -101,14 +101,14 @@ g2 <- ggplot(m2, aes(t, value)) +
   geom_line(data = regret_panel2, colour = pal$gold, linewidth = 1) +
   facet_grid(metric ~ eps_label, scales = "free_y", switch = "y") +
   labs(
-    title = "Epsilon-greedy at three exploration rates, same seed, same 120 trials",
-    subtitle = "Low epsilon can lock onto the wrong arm; high epsilon just pays exploration tax forever",
+    title = "Epsilon-greedy: three constant rates plus one decaying schedule, same seed",
+    subtitle = "Constant epsilon pays exploration tax forever; 1/t can stop paying it, or lock in early — it's a coin flip",
     x = "trial", y = NULL,
-    caption = "Common random numbers across the three runs -- differences are epsilon, not luck. bandit-fundamentals."
+    caption = "Common random numbers across all four runs -- differences are the epsilon schedule, not luck. bandit-fundamentals."
   ) +
   theme(strip.placement = "outside")
 
-svglite::svglite("figures/epsilon_comparison.svg", width = 10.5, height = 6.4)
+svglite::svglite("figures/epsilon_comparison.svg", width = 13, height = 6.4)
 print(g2)
 dev.off()
 cat("wrote figures/epsilon_comparison.svg\n")

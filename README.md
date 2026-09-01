@@ -52,11 +52,35 @@ The same 120 trials again, this time one policy per figure, three panels stacked
 
 The first real policy — explores with probability epsilon, otherwise plays the best mean seen so far. `tests/test_epsilon_greedy.py` pins down the two edges where it collapses into something else: `epsilon=1` has to match the random policy's regret within noise, `epsilon=0` has to lock onto whichever arm it happens to pull first and never leave, whatever that pull returned.
 
+#### One run: what each schedule actually does
+
 <p align="center">
-  <img src="figures/epsilon_comparison.svg" width="95%" alt="Epsilon-greedy at three exploration rates: price, revenue and cumulative regret over 120 trials">
+  <img src="figures/epsilon_comparison.svg" width="95%" alt="Epsilon-greedy at three constant exploration rates plus a decaying schedule: price, revenue and cumulative regret over 120 trials">
 </p>
 
-Three constant exploration rates, not one rate charted next to the boundary cases the tests use — `epsilon=0` and `epsilon=1` are edges chosen to be provable, not settings anyone would run. `epsilon=0.1`, `0.5` and `0.9` are all real choices, same seed across the three so the differences are epsilon, not luck. What this run actually shows: **0.1 locks onto €10** — the highest-converting arm, not the most profitable one — within the first handful of trials, and ten percent exploration over 120 trials never digs it back out (final regret ≈200). **0.9 explores well** but pays for it almost every single trial (final regret ≈238, worse than 0.1). **0.5 comes out lowest here** (≈161) — not because 0.5 is some optimal rate, but because in this run it explores enough to escape the €10 trap without paying 0.9's constant tax. Across ten seeds, roughly half of the low-epsilon runs settle on €10 the same way — this isn't a fluke of one draw, and neither is the ordering between the three necessarily general: it's what a fixed exploration rate actually costs, seen rather than asserted.
+Four schedules, not one rate charted next to the boundary cases the tests use — `epsilon=0` and `epsilon=1` are edges chosen to be provable, not settings anyone would run. `epsilon=0.1`, `0.5`, `0.9` and decaying `epsilon=1/t` are all real choices, same seed across all four so the differences here are the schedule, not luck.
+
+**0.1 locks onto €10** — the highest-converting arm, not the most profitable one — within the first handful of trials, and ten percent exploration over 120 trials never digs it back out (final regret ≈200). 
+
+**0.9 explores well** but pays for it almost every single trial (final regret ≈238). 
+
+**0.5 lands in between** (≈161). 
+
+**`1/t` settles on €12** — the actual best arm — by trial 15 and finishes at ≈7, far ahead of the other three.
+
+Tempting conclusion: 0.5 beats 0.1, and `1/t` beats everything. The next chart shows why that conclusion doesn't survive a different seed.
+
+#### Two hundred runs: how much the one above was luck
+
+<p align="center">
+  <img src="figures/epsilon_bands.svg" width="90%" alt="Mean regret with 10th-90th percentile bands for four epsilon schedules, 200 replications each">
+</p>
+
+Averaged over 200 runs, the single-run ranking above partly reverses: **`epsilon=0.1`'s mean (≈108) is essentially tied with `1/t`'s (≈103)** — both clearly ahead of 0.5 (≈160) and 0.9 (≈245).
+
+`epsilon=0.9`'s band is the narrowest of the four — consistently mediocre, no surprises.
+
+`1/t`'s band is the widest by far: the same 200 runs that give it the best mean also include its single worst outcome, regret ≈792 — more than double the worst outcome any constant rate produced (≈340, at `epsilon=0.1`). The mean looks best; the tail is the worst. That is the whole trade-off `epsilon` makes.
 
 ## Not here yet
 
@@ -82,6 +106,9 @@ Rscript r/plot_conversion_curve.R
 uv run python scripts/export_trajectories.py
 Rscript r/plot_trajectories.R
 Rscript r/plot_evolution.R
+
+uv run python scripts/export_epsilon_bands.py
+Rscript r/plot_epsilon_bands.R
 ```
 
 Needs R with `ggplot2`, `scales`, and `svglite`. `r/common.R` carries the

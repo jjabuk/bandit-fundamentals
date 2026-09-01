@@ -11,6 +11,12 @@
 source("r/common.R")
 
 traj <- read.csv("data/trajectories.csv")
+# trajectories.csv also carries the epsilon-greedy schedules (for
+# plot_evolution.R / plot_epsilon_bands.R) -- filter to the two reference
+# policies before anything else, or they'd fall through the factor()
+# relabelling below as NA and facet_wrap would draw them as a third,
+# unlabelled panel.
+traj <- subset(traj, policy %in% c("random", "oracle"))
 traj$policy <- factor(traj$policy, levels = c("random", "oracle"),
                        labels = c("random (the floor)", "oracle (the ceiling)"))
 

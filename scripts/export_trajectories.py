@@ -1,7 +1,8 @@
-"""One run each of random, oracle, and epsilon-greedy at three constant
-exploration rates -- step by step, not regret alone: the actual sequence
-of arms pulled, whether each pull converted, and the running cost of
-every choice against the true optimum.
+"""One run each of random, oracle, epsilon-greedy at three constant
+exploration rates, and epsilon-greedy with epsilon decaying as 1/t --
+step by step, not regret alone: the actual sequence of arms pulled,
+whether each pull converted, and the running cost of every choice
+against the true optimum.
 """
 
 import csv
@@ -45,14 +46,19 @@ def main() -> None:
     os.makedirs("data", exist_ok=True)
     rows = run_one(lambda rng: RandomPolicy(5, rng=rng), seed=0, name="random")
     rows += run_one(lambda rng: OraclePolicy(), seed=1, name="oracle")
-    # Same seed for all three -- common random numbers, so any difference
-    # between them is epsilon, not luck.
+    # Same seed across all four -- common random numbers, so any difference
+    # between them is the epsilon schedule, not luck.
     for eps in (0.1, 0.5, 0.9):
         rows += run_one(
             lambda rng, eps=eps: EpsilonGreedy(5, epsilon=eps, rng=rng),
             seed=2,
             name=f"epsilon_{eps}",
         )
+    rows += run_one(
+        lambda rng: EpsilonGreedy(5, epsilon=lambda t: 1.0 / t, rng=rng),
+        seed=2,
+        name="epsilon_decay",
+    )
 
     fields = ["t", "policy", "price", "converted", "revenue", "cum_regret"]
     with open("data/trajectories.csv", "w", newline="") as f:
