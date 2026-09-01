@@ -100,7 +100,7 @@ Confidence-bound exploration instead of a coin flip: every arm is forced once, t
 
 `c=4.0` never stops exploring broadly, final regret ≈240.
 
-#### Two hundred runs: is the smaller constant actually better
+#### After 200 runs
 
 <p align="center">
   <img src="figures/ucb1_bands.svg" width="85%" alt="Mean regret with 10th-90th percentile bands for three UCB1 exploration constants, 200 replications each">
@@ -109,6 +109,16 @@ Confidence-bound exploration instead of a coin flip: every arm is forced once, t
 Averaged over 200 runs the ranking from the single run holds — `c=0.1` (mean ≈68) clearly beats `c=1.0` (≈174), which beats `c=4.0` (≈235). Unlike epsilon-greedy, nothing here reverses.
 
 `c=0.1`'s band is by far the widest (its 200 outcomes range from 11 to 330), `c=4.0`'s is the narrowest (218 to 260). The proven bound isn't proven to be the best mean at T=120 — it's proven to keep the regret from ever growing faster than `log T`, at every horizon. A smaller `c` is a bet that the horizon stays short enough that the guarantee never gets tested.
+
+#### Sweeping the exploration constant
+
+<p align="center">
+  <img src="figures/ucb1_sweep.svg" width="90%" alt="UCB1 final regret at T=120 across 15 exploration constants from 0.1 to 10, 200 replications each, mean with 10th-90th percentile and min-max bands">
+</p>
+
+15 values of `c`, log-spaced from 0.1 to 10, 200 replications each, final-trial regret only.
+
+The mean-minimising `c` isn't at the edge of what was swept — it sits around `c≈0.14` (mean ≈66), barely below `c=0.1`'s own ≈68, then rises smoothly and monotonically as `c` grows, flattening out past `c≈5`. The min-max band (outer, faint) tells the sharper story: at `c=0.1` a single run could land anywhere from 11 to 330 — a 30x spread — while by `c=10` every one of 200 runs falls between 243 and 264. Turning `c` down doesn't just lower the average; it trades a narrow, predictable outcome for a wide, unpredictable one, continuously, not as a jump between three settings.
 
 ## Not here yet
 
@@ -139,6 +149,9 @@ Rscript r/plot_epsilon_bands.R
 
 uv run python scripts/export_ucb1_bands.py
 Rscript r/plot_ucb1_bands.R
+
+uv run python scripts/export_ucb1_sweep.py
+Rscript r/plot_ucb1_sweep.R
 ```
 
 Needs R with `ggplot2`, `scales`, and `svglite`. `r/common.R` carries the
