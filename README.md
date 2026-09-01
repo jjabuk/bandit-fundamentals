@@ -120,11 +120,33 @@ Averaged over 200 runs the ranking from the single run holds — `c=0.1` (mean �
 
 The mean-minimising `c` isn't at the edge of what was swept — it sits around `c≈0.14` (mean ≈66), barely below `c=0.1`'s own ≈68, then rises smoothly and monotonically as `c` grows, flattening out past `c≈5`. The min-max band (outer, faint) tells the sharper story: at `c=0.1` a single run could land anywhere from 11 to 330 — a 30x spread — while by `c=10` every one of 200 runs falls between 243 and 264. Turning `c` down doesn't just lower the average; it trades a narrow, predictable outcome for a wide, unpredictable one, continuously, not as a jump between three settings.
 
-## Not here yet
+### `policies/thompson.py`
 
-Thompson sampling, and the test that pins down its correctness property:
-a posterior has to match `Beta(1+successes, 1+failures)` exactly, because
-that's arithmetic, not estimation.
+Beta-Bernoulli on conversion, decided on revenue: sample a conversion probability per arm from its posterior, then pick the arm that maximises `price × sampled probability`, not the sampled probability alone.
+
+No exploration-rate knob — sampling from a wide posterior already produces exploration, and the posterior narrows as evidence comes in. `tests/test_thompson.py` pins down the conjugate update (`Beta(1+successes, 1+failures)` exactly, because that's arithmetic, not estimation), the price-weighted selection, and — the nearest thing this policy has to a tunable rate — that a stronger prior moves less for the same evidence.
+
+#### After one run: what each prior believes
+
+<p align="center">
+  <img src="figures/thompson_comparison.svg" width="90%" alt="Top row: Beta posterior density per arm at trial 120 for three prior strengths. Bottom: price, revenue and cumulative regret over the same 120 trials">
+</p>
+
+`Beta(1,1)` is the default, flat prior. `Beta(10,10)` and `Beta(50,50)` are still centred on "no opinion" (`E[p]=0.5`) but need that many times more evidence to move away from it. Same seed across all three. The top row is what each policy believes at the end of the run; the bottom row is what those beliefs did.
+
+**`Beta(1,1)`'s five posteriors have clearly separated** — €12's peaks sharp and high above the rest — and it settles there, the true best arm, by trial 60: final regret ≈70. 
+
+**`Beta(10,10)`'s posteriors still overlap heavily**, none of the five confidently ahead, and it's still oscillating across four prices past trial 100: final regret ≈246. 
+
+**`Beta(50,50)`'s five posteriors are still nearly stacked on top of each other**, barely moved off the prior's own centre — two arms (€10, €12) show exactly `Beta(50,50)`, meaning this run never even pulled them. It settles on €16 anyway, not the best arm, because "settled" here just means one arm's noise happened to look best; the regret climbs in an almost straight line, because the prior is still doing nearly all the work at trial 120: final regret ≈493.
+
+#### After 200 runs: no reversal, no sweet spot
+
+<p align="center">
+  <img src="figures/thompson_bands.svg" width="85%" alt="Mean regret with 10th-90th percentile bands for three Thompson sampling prior strengths, 200 replications each">
+</p>
+
+Averaged over 200 runs, `Beta(1,1)` (mean ≈114) beats `Beta(10,10)` (≈240), which beats `Beta(50,50)` (≈500) — and unlike epsilon-greedy's reversal or UCB1's minimum away from the edge, this one has neither: weaker is uniformly better, all the way down to the flat prior this policy already defaults to. The variance doesn't even trade off monotonically to make the win look costly: `Beta(1,1)`'s 10th-90th pct band is 110.5 wide, `Beta(50,50)`'s is 110.0 — almost identical — while `Beta(10,10)`, in between, has the widest band of the three at 184.1. `Beta(1,1)` isn't winning on mean by accepting a wider spread than the worst setting; it just wins.
 
 ## Running
 
@@ -152,7 +174,14 @@ Rscript r/plot_ucb1_bands.R
 
 uv run python scripts/export_ucb1_sweep.py
 Rscript r/plot_ucb1_sweep.R
+
+uv run python scripts/export_thompson_bands.py
+Rscript r/plot_thompson_bands.R
+
+uv run python scripts/export_thompson_posteriors.py
+Rscript r/plot_thompson_posteriors.R
 ```
 
-Needs R with `ggplot2`, `scales`, and `svglite`. `r/common.R` carries the
-plot theme (`my_theme()`).
+Needs R with `ggplot2`, `scales`, `svglite`, and `patchwork`. `r/common.R`
+carries the plot theme (`my_theme()`) and the shared grid-plotting code
+(`plot_grid()`).

@@ -315,15 +315,18 @@
 </defs>
 <g clip-path='url(#cpNTAuNDR8NTI4LjA0fDI2NC4yNnwzNzkuNzA=)'>
 <polyline points='50.44,374.46 528.04,374.46 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
-<polyline points='50.44,337.71 528.04,337.71 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
-<polyline points='50.44,300.97 528.04,300.97 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
+<polyline points='50.44,353.18 528.04,353.18 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
+<polyline points='50.44,331.90 528.04,331.90 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
+<polyline points='50.44,310.63 528.04,310.63 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
+<polyline points='50.44,289.35 528.04,289.35 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
+<polyline points='50.44,268.07 528.04,268.07 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
 <polyline points='69.79,379.70 69.79,264.26 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
 <polyline points='160.48,379.70 160.48,264.26 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
 <polyline points='251.16,379.70 251.16,264.26 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
 <polyline points='341.84,379.70 341.84,264.26 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
 <polyline points='432.52,379.70 432.52,264.26 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
 <polyline points='523.20,379.70 523.20,264.26 ' style='stroke-width: 0.75; stroke: #E6E0D4; stroke-linecap: butt;' />
-<polyline points='73.42,372.02 77.05,370.95 80.68,370.50 84.30,370.05 87.93,369.96 91.56,368.89 95.19,368.80 98.81,366.37 102.44,366.37 106.07,363.93 109.69,361.50 113.32,361.04 116.95,360.59 120.58,360.59 124.20,360.14 127.83,359.69 131.46,359.69 135.08,358.62 138.71,356.18 142.34,353.75 145.97,351.31 149.59,350.24 153.22,350.15 156.85,349.08 160.48,349.00 164.10,348.91 167.73,348.82 171.36,348.82 174.98,347.75 178.61,347.67 182.24,347.67 185.87,345.23 189.49,344.78 193.12,344.33 196.75,344.33 200.38,344.33 204.00,343.26 207.63,343.26 211.26,340.82 214.88,339.75 218.51,339.67 222.14,339.58 225.77,338.51 229.39,338.42 233.02,335.99 236.65,335.53 240.28,334.46 243.90,334.01 247.53,333.93 251.16,333.84 254.78,333.39 258.41,333.30 262.04,332.23 265.67,329.79 269.29,329.71 272.92,329.62 276.55,329.17 280.18,329.08 283.80,326.65 287.43,324.21 291.06,321.77 294.68,319.34 298.31,318.89 301.94,316.45 305.57,316.45 309.19,316.00 312.82,316.00 316.45,313.56 320.08,311.13 323.70,308.69 327.33,308.60 330.96,308.52 334.58,307.45 338.21,307.00 341.84,306.91 345.47,306.46 349.09,306.01 352.72,304.94 356.35,304.94 359.98,304.48 363.60,303.41 367.23,303.41 370.86,302.96 374.48,302.87 378.11,302.87 381.74,300.44 385.37,299.37 388.99,299.37 392.62,298.30 396.25,295.86 399.88,295.78 403.50,295.69 407.13,294.62 410.76,292.18 414.38,292.18 418.01,292.10 421.64,289.66 425.27,289.57 428.89,289.49 432.52,287.05 436.15,286.60 439.78,286.15 443.40,286.15 447.03,285.08 450.66,284.01 454.28,281.57 457.91,281.49 461.54,281.03 465.17,281.03 468.79,280.95 472.42,280.50 476.05,280.50 479.68,279.43 483.30,276.99 486.93,276.90 490.56,274.47 494.18,274.47 497.81,272.03 501.44,271.94 505.07,269.51 ' style='stroke-width: 2.13; stroke: #C1440E; stroke-linecap: butt;' />
+<polyline points='73.42,373.05 77.05,372.43 80.68,372.17 84.30,371.90 87.93,371.85 91.56,371.23 95.19,371.18 98.81,369.77 102.44,369.77 106.07,368.36 109.69,366.95 113.32,366.69 116.95,366.43 120.58,366.43 124.20,366.17 127.83,365.91 131.46,365.91 135.08,365.29 138.71,363.87 142.34,362.46 145.97,361.05 149.59,360.43 153.22,360.38 156.85,359.76 160.48,359.71 164.10,359.66 167.73,359.61 171.36,359.61 174.98,358.99 178.61,358.94 182.24,358.94 185.87,357.53 189.49,357.27 193.12,357.01 196.75,357.01 200.38,357.01 204.00,356.39 207.63,356.39 211.26,354.98 214.88,354.36 218.51,354.31 222.14,354.26 225.77,353.64 229.39,353.59 233.02,352.18 236.65,351.92 240.28,351.30 243.90,351.04 247.53,350.99 251.16,350.94 254.78,350.68 258.41,350.63 262.04,350.01 265.67,348.59 269.29,348.54 272.92,348.49 276.55,348.23 280.18,348.18 283.80,346.77 287.43,345.36 291.06,343.95 294.68,342.54 298.31,342.28 301.94,340.87 305.57,340.87 309.19,340.61 312.82,340.61 316.45,339.20 320.08,337.78 323.70,336.37 327.33,336.32 330.96,336.27 334.58,335.65 338.21,335.39 341.84,335.34 345.47,335.08 349.09,334.82 352.72,334.20 356.35,334.20 359.98,333.94 363.60,333.32 367.23,333.32 370.86,333.06 374.48,333.01 378.11,333.01 381.74,331.60 385.37,330.98 388.99,330.98 392.62,330.36 396.25,328.95 399.88,328.90 403.50,328.85 407.13,328.23 410.76,326.82 414.38,326.82 418.01,326.77 421.64,325.35 425.27,325.30 428.89,325.25 432.52,323.84 436.15,323.58 439.78,323.32 443.40,323.32 447.03,322.70 450.66,322.08 454.28,320.67 457.91,320.62 461.54,320.36 465.17,320.36 468.79,320.31 472.42,320.05 476.05,320.05 479.68,319.43 483.30,318.02 486.93,317.97 490.56,316.56 494.18,316.56 497.81,315.15 501.44,315.10 505.07,313.68 ' style='stroke-width: 2.13; stroke: #C1440E; stroke-linecap: butt;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1NDAuMDB8MC4wMHw0MzIuMDA=)'>
 </g>
@@ -333,7 +336,7 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpNS45OHwyNi4wOXwyMS40MnwxMzYuODY=)'>
-<text transform='translate(20.11,132.08) rotate(-90)' style='font-size: 11.40px; font-weight: bold;fill: #2B2420; font-family: "Arial";' textLength='81.02px' lengthAdjust='spacingAndGlyphs'>price pulled (€)</text>
+<text transform='translate(20.11,132.08) rotate(-90)' style='font-size: 11.40px; font-weight: bold;fill: #2B2420; font-family: "Arial";' textLength='44.31px' lengthAdjust='spacingAndGlyphs'>price (€)</text>
 </g>
 <g clip-path='url(#cpMC4wMHw1NDAuMDB8MC4wMHw0MzIuMDA=)'>
 </g>
@@ -343,7 +346,7 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpNS45OHwyNi4wOXwxNDIuODR8MjU4LjI4)'>
-<text transform='translate(20.11,253.50) rotate(-90)' style='font-size: 11.40px; font-weight: bold;fill: #2B2420; font-family: "Arial";' textLength='108.25px' lengthAdjust='spacingAndGlyphs'>revenue this trial (€)</text>
+<text transform='translate(20.11,253.50) rotate(-90)' style='font-size: 11.40px; font-weight: bold;fill: #2B2420; font-family: "Arial";' textLength='60.75px' lengthAdjust='spacingAndGlyphs'>revenue (€)</text>
 </g>
 <g clip-path='url(#cpMC4wMHw1NDAuMDB8MC4wMHw0MzIuMDA=)'>
 </g>
@@ -353,7 +356,7 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpNS45OHwyNi4wOXwyNjQuMjZ8Mzc5Ljcw)'>
-<text transform='translate(20.11,374.92) rotate(-90)' style='font-size: 11.40px; font-weight: bold;fill: #2B2420; font-family: "Arial";' textLength='112.03px' lengthAdjust='spacingAndGlyphs'>cumulative regret (€)</text>
+<text transform='translate(20.11,374.92) rotate(-90)' style='font-size: 11.40px; font-weight: bold;fill: #2B2420; font-family: "Arial";' textLength='49.38px' lengthAdjust='spacingAndGlyphs'>regret (€)</text>
 </g>
 <g clip-path='url(#cpMC4wMHw1NDAuMDB8MC4wMHw0MzIuMDA=)'>
 <text x='69.79' y='391.95' text-anchor='middle' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='5.33px' lengthAdjust='spacingAndGlyphs'>0</text>
@@ -372,8 +375,11 @@
 <text x='45.06' y='198.16' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='10.66px' lengthAdjust='spacingAndGlyphs'>10</text>
 <text x='45.06' y='169.01' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='10.66px' lengthAdjust='spacingAndGlyphs'>15</text>
 <text x='45.06' y='377.89' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='5.33px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='45.06' y='341.15' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='15.98px' lengthAdjust='spacingAndGlyphs'>100</text>
-<text x='45.06' y='304.40' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='15.98px' lengthAdjust='spacingAndGlyphs'>200</text>
+<text x='45.06' y='356.61' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='15.98px' lengthAdjust='spacingAndGlyphs'>100</text>
+<text x='45.06' y='335.34' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='15.98px' lengthAdjust='spacingAndGlyphs'>200</text>
+<text x='45.06' y='314.06' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='15.98px' lengthAdjust='spacingAndGlyphs'>300</text>
+<text x='45.06' y='292.78' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='15.98px' lengthAdjust='spacingAndGlyphs'>400</text>
+<text x='45.06' y='271.51' text-anchor='end' style='font-size: 9.60px;fill: #4D4D4D; font-family: "Arial";' textLength='15.98px' lengthAdjust='spacingAndGlyphs'>500</text>
 <text x='289.24' y='404.86' text-anchor='middle' style='font-size: 11.04px;fill: #404040; font-family: "Arial";' textLength='17.78px' lengthAdjust='spacingAndGlyphs'>trial</text>
 <text x='5.98' y='15.60' style='font-size: 13.44px; font-weight: bold;fill: #2B2420; font-family: "Arial";' textLength='391.73px' lengthAdjust='spacingAndGlyphs'>Random, trial by trial — no memory, regret climbs like a ramp</text>
 <text x='5.98' y='424.01' style='font-size: 9.60px;fill: #737373; font-family: "Arial";' textLength='89.52px' lengthAdjust='spacingAndGlyphs'>bandit-fundamentals.</text>

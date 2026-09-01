@@ -49,3 +49,57 @@ eur <- function(x, dg = 0) {
   paste0("€", format(round(x, dg), big.mark = " ", scientific = FALSE,
                           trim = TRUE, nsmall = dg))
 }
+
+# A ramp through the three named accents instead of an unrelated palette
+# (viridis, etc.) -- keeps a 5-arm chart in the same retro identity as
+# everything else. Ordered low price (cool) to high price (warm).
+arm_colours <- function(n) colorRampPalette(c(pal$main, pal$gold, pal$accent))(n)
+
+# ---------------------------------------------------------------------------
+# Shared "one row per metric, one column per setting" grid, used by
+# plot_evolution.R (epsilon-greedy, UCB1) and plot_thompson_posteriors.R.
+# ---------------------------------------------------------------------------
+# Short on purpose: rotated as strip.text.y.left, a long label gets its
+# closing paren clipped -- worse once patchwork aligns a taller panel's
+# left margin to a shorter one above it (plot_thompson_posteriors.R).
+metric_levels <- c("price (€)", "revenue (€)", "regret (€)")
+
+to_long_grid <- function(d, group) {
+  rbind(
+    data.frame(t = d$t, group = group, metric = metric_levels[1], value = d$price),
+    data.frame(t = d$t, group = group, metric = metric_levels[2], value = d$revenue),
+    data.frame(t = d$t, group = group, metric = metric_levels[3], value = d$cum_regret)
+  )
+}
+
+# save=FALSE returns the ggplot instead of writing it, for callers that
+# want to compose it with something else (patchwork) before saving.
+# strip_top=FALSE drops the column header, for the same reason -- a
+# panel stacked above this one can carry it instead.
+plot_grid <- function(d, group, title, subtitle, caption, out_file,
+                       width = 13, save = TRUE, strip_top = TRUE) {
+  m <- to_long_grid(d, group)
+  m$metric <- factor(m$metric, levels = metric_levels)
+
+  price_panel <- subset(m, metric == metric_levels[1])
+  revenue_panel <- subset(m, metric == metric_levels[2])
+  regret_panel <- subset(m, metric == metric_levels[3])
+
+  g <- ggplot(m, aes(t, value)) +
+    geom_line(data = price_panel, colour = pal$mid, linewidth = 0.5) +
+    geom_point(data = price_panel, colour = pal$main, size = 1.1) +
+    geom_col(data = revenue_panel, fill = pal$main, width = 0.7) +
+    geom_line(data = regret_panel, colour = pal$gold, linewidth = 1) +
+    facet_grid(metric ~ group, scales = "free_y", switch = "y") +
+    labs(title = title, subtitle = subtitle, x = "trial", y = NULL, caption = caption) +
+    theme(strip.placement = "outside")
+
+  if (!strip_top) g <- g + theme(strip.text.x = element_blank())
+
+  if (!save) return(g)
+
+  svglite::svglite(out_file, width = width, height = 6.4)
+  print(g)
+  dev.off()
+  cat("wrote", out_file, "\n")
+}

@@ -1,8 +1,8 @@
 """One run each of random, oracle, epsilon-greedy (three constant rates
-plus epsilon decaying as 1/t), and UCB1 (three exploration constants) --
-step by step, not regret alone: the actual sequence of arms pulled,
-whether each pull converted, and the running cost of every choice
-against the true optimum.
+plus epsilon decaying as 1/t), UCB1 (three exploration constants), and
+Thompson sampling (three prior strengths) -- step by step, not regret
+alone: the actual sequence of arms pulled, whether each pull converted,
+and the running cost of every choice against the true optimum.
 """
 
 import csv
@@ -11,7 +11,7 @@ import os
 import numpy as np
 
 from bandits.environment import PRICES, PricingBandit
-from bandits.policies import UCB1, EpsilonGreedy, OraclePolicy, RandomPolicy
+from bandits.policies import UCB1, EpsilonGreedy, OraclePolicy, RandomPolicy, ThompsonSampling
 from bandits.regret import cumulative_regret
 
 T = 120
@@ -67,6 +67,16 @@ def main() -> None:
             lambda rng, c=c: UCB1(5, reward_scale=PRICES.max(), c=c),
             seed=2,
             name=f"ucb1_{c}",
+        )
+    # Same seed again -- Thompson sampling's nearest thing to a knob is
+    # prior strength: Beta(1,1) is the default, uninformative prior;
+    # Beta(10,10) and Beta(50,50) are still centred on "no opinion" but
+    # take that many times more evidence to move.
+    for ps in (1, 10, 50):
+        rows += run_one(
+            lambda rng, ps=ps: ThompsonSampling(5, prices=PRICES, prior_strength=ps, rng=rng),
+            seed=2,
+            name=f"thompson_{ps}",
         )
 
     fields = ["t", "policy", "price", "converted", "revenue", "cum_regret"]

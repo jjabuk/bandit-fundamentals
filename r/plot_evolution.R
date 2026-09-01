@@ -8,8 +8,8 @@ source("r/common.R")
 
 traj <- read.csv("data/trajectories.csv")
 
-metric_levels <- c("price pulled (€)", "revenue this trial (€)", "cumulative regret (€)")
-
+# metric_levels comes from common.R -- shared with plot_grid() there and
+# with plot_thompson_posteriors.R.
 to_long <- function(d) {
   rbind(
     data.frame(t = d$t, metric = metric_levels[1], value = d$price),
@@ -79,39 +79,6 @@ eps_labels <- c("ε = 0.1", "ε = 0.5", "ε = 0.9", "ε = 1/t")
 eps_traj <- subset(traj, policy %in% eps_policies)
 eps_traj$eps_label <- factor(eps_traj$policy, levels = eps_policies, labels = eps_labels)
 
-# Reused below for UCB1's exploration-constant grid too -- same shape,
-# different grouping column, so it's a parameter rather than baked in.
-to_long_grid <- function(d, group) {
-  rbind(
-    data.frame(t = d$t, group = group, metric = metric_levels[1], value = d$price),
-    data.frame(t = d$t, group = group, metric = metric_levels[2], value = d$revenue),
-    data.frame(t = d$t, group = group, metric = metric_levels[3], value = d$cum_regret)
-  )
-}
-
-plot_grid <- function(d, group, title, subtitle, caption, out_file, width = 13) {
-  m <- to_long_grid(d, group)
-  m$metric <- factor(m$metric, levels = metric_levels)
-
-  price_panel <- subset(m, metric == metric_levels[1])
-  revenue_panel <- subset(m, metric == metric_levels[2])
-  regret_panel <- subset(m, metric == metric_levels[3])
-
-  g <- ggplot(m, aes(t, value)) +
-    geom_line(data = price_panel, colour = pal$mid, linewidth = 0.5) +
-    geom_point(data = price_panel, colour = pal$main, size = 1.1) +
-    geom_col(data = revenue_panel, fill = pal$main, width = 0.7) +
-    geom_line(data = regret_panel, colour = pal$gold, linewidth = 1) +
-    facet_grid(metric ~ group, scales = "free_y", switch = "y") +
-    labs(title = title, subtitle = subtitle, x = "trial", y = NULL, caption = caption) +
-    theme(strip.placement = "outside")
-
-  svglite::svglite(out_file, width = width, height = 6.4)
-  print(g)
-  dev.off()
-  cat("wrote", out_file, "\n")
-}
-
 plot_grid(
   eps_traj, eps_traj$eps_label,
   title = "Epsilon-greedy: three constant rates plus one decaying schedule, same seed",
@@ -136,3 +103,7 @@ plot_grid(
   out_file = "figures/ucb1_comparison.svg",
   width = 10
 )
+
+# Thompson sampling's comparison grid is built in plot_thompson_posteriors.R
+# instead of here -- it stacks a row of posterior densities on top of this
+# same grid, so it owns producing figures/thompson_comparison.svg.
