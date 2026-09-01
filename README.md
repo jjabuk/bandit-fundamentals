@@ -60,11 +60,11 @@ The first real policy — explores with probability epsilon, otherwise plays the
 
 Four schedules, not one rate charted next to the boundary cases the tests use — `epsilon=0` and `epsilon=1` are edges chosen to be provable, not settings anyone would run. `epsilon=0.1`, `0.5`, `0.9` and decaying `epsilon=1/t` are all real choices, same seed across all four so the differences here are the schedule, not luck.
 
-**0.1 locks onto €10** — the highest-converting arm, not the most profitable one — within the first handful of trials, and ten percent exploration over 120 trials never digs it back out (final regret ≈200). 
+**0.1 locks onto €10** — the highest-converting arm, not the most profitable one — within the first handful of trials, and ten percent exploration over 120 trials never digs it back out (final regret ≈200).
 
-**0.9 explores well** but pays for it almost every single trial (final regret ≈238). 
+**0.9 explores well** but pays for it almost every single trial (final regret ≈238).
 
-**0.5 lands in between** (≈161). 
+**0.5 lands in between** (≈161).
 
 **`1/t` settles on €12** — the actual best arm — by trial 15 and finishes at ≈7, far ahead of the other three.
 
@@ -82,12 +82,39 @@ Averaged over 200 runs, the single-run ranking above partly reverses: **`epsilon
 
 `1/t`'s band is the widest by far: the same 200 runs that give it the best mean also include its single worst outcome, regret ≈792 — more than double the worst outcome any constant rate produced (≈340, at `epsilon=0.1`). The mean looks best; the tail is the worst. That is the whole trade-off `epsilon` makes.
 
+### `policies/ucb1.py`
+
+Confidence-bound exploration instead of a coin flip: every arm is forced once, then each pull goes to `argmax(mean + c * sqrt(2 ln t / n))` — the arm with the best evidence or the least of it. `tests/test_ucb1.py` pins down two traps: rewards have to be normalised into `[0,1]` before the bound means anything, and the bonus has to be able to override a higher mean when an arm barely has any pulls — a plain "pick the best mean" policy would fail that second test outright.
+
+#### One run: what each exploration constant actually does
+
+<p align="center">
+  <img src="figures/ucb1_comparison.svg" width="85%" alt="UCB1 at three exploration constants: price, revenue and cumulative regret over 120 trials">
+</p>
+
+`c=1.0` is the textbook bound (Auer et al., 2002) — the constant a proof of `O(log T)` regret actually requires.
+
+`c=0.1` settles on €12 by trial 30 and stays there, final regret ≈52.
+
+`c=1.0` is still actively sampling all five prices past trial 100, final regret ≈202.
+
+`c=4.0` never stops exploring broadly, final regret ≈240.
+
+#### Two hundred runs: is the smaller constant actually better
+
+<p align="center">
+  <img src="figures/ucb1_bands.svg" width="85%" alt="Mean regret with 10th-90th percentile bands for three UCB1 exploration constants, 200 replications each">
+</p>
+
+Averaged over 200 runs the ranking from the single run holds — `c=0.1` (mean ≈68) clearly beats `c=1.0` (≈174), which beats `c=4.0` (≈235). Unlike epsilon-greedy, nothing here reverses.
+
+`c=0.1`'s band is by far the widest (its 200 outcomes range from 11 to 330), `c=4.0`'s is the narrowest (218 to 260). The proven bound isn't proven to be the best mean at T=120 — it's proven to keep the regret from ever growing faster than `log T`, at every horizon. A smaller `c` is a bet that the horizon stays short enough that the guarantee never gets tested.
+
 ## Not here yet
 
-UCB1 and Thompson sampling, and the tests that pin down their specific
-correctness properties: a Thompson sampling posterior has to match
-`Beta(1+successes, 1+failures)` exactly, because that's arithmetic, not
-estimation.
+Thompson sampling, and the test that pins down its correctness property:
+a posterior has to match `Beta(1+successes, 1+failures)` exactly, because
+that's arithmetic, not estimation.
 
 ## Running
 
@@ -109,6 +136,9 @@ Rscript r/plot_evolution.R
 
 uv run python scripts/export_epsilon_bands.py
 Rscript r/plot_epsilon_bands.R
+
+uv run python scripts/export_ucb1_bands.py
+Rscript r/plot_ucb1_bands.R
 ```
 
 Needs R with `ggplot2`, `scales`, and `svglite`. `r/common.R` carries the

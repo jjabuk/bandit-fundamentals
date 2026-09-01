@@ -79,36 +79,60 @@ eps_labels <- c("ε = 0.1", "ε = 0.5", "ε = 0.9", "ε = 1/t")
 eps_traj <- subset(traj, policy %in% eps_policies)
 eps_traj$eps_label <- factor(eps_traj$policy, levels = eps_policies, labels = eps_labels)
 
-to_long_grid <- function(d) {
+# Reused below for UCB1's exploration-constant grid too -- same shape,
+# different grouping column, so it's a parameter rather than baked in.
+to_long_grid <- function(d, group) {
   rbind(
-    data.frame(t = d$t, eps_label = d$eps_label, metric = metric_levels[1], value = d$price),
-    data.frame(t = d$t, eps_label = d$eps_label, metric = metric_levels[2], value = d$revenue),
-    data.frame(t = d$t, eps_label = d$eps_label, metric = metric_levels[3], value = d$cum_regret)
+    data.frame(t = d$t, group = group, metric = metric_levels[1], value = d$price),
+    data.frame(t = d$t, group = group, metric = metric_levels[2], value = d$revenue),
+    data.frame(t = d$t, group = group, metric = metric_levels[3], value = d$cum_regret)
   )
 }
 
-m2 <- to_long_grid(eps_traj)
-m2$metric <- factor(m2$metric, levels = metric_levels)
+plot_grid <- function(d, group, title, subtitle, caption, out_file, width = 13) {
+  m <- to_long_grid(d, group)
+  m$metric <- factor(m$metric, levels = metric_levels)
 
-price_panel2 <- subset(m2, metric == metric_levels[1])
-revenue_panel2 <- subset(m2, metric == metric_levels[2])
-regret_panel2 <- subset(m2, metric == metric_levels[3])
+  price_panel <- subset(m, metric == metric_levels[1])
+  revenue_panel <- subset(m, metric == metric_levels[2])
+  regret_panel <- subset(m, metric == metric_levels[3])
 
-g2 <- ggplot(m2, aes(t, value)) +
-  geom_line(data = price_panel2, colour = pal$mid, linewidth = 0.5) +
-  geom_point(data = price_panel2, colour = pal$main, size = 1.1) +
-  geom_col(data = revenue_panel2, fill = pal$main, width = 0.7) +
-  geom_line(data = regret_panel2, colour = pal$gold, linewidth = 1) +
-  facet_grid(metric ~ eps_label, scales = "free_y", switch = "y") +
-  labs(
-    title = "Epsilon-greedy: three constant rates plus one decaying schedule, same seed",
-    subtitle = "Constant epsilon pays exploration tax forever; 1/t can stop paying it, or lock in early — it's a coin flip",
-    x = "trial", y = NULL,
-    caption = "Common random numbers across all four runs -- differences are the epsilon schedule, not luck. bandit-fundamentals."
-  ) +
-  theme(strip.placement = "outside")
+  g <- ggplot(m, aes(t, value)) +
+    geom_line(data = price_panel, colour = pal$mid, linewidth = 0.5) +
+    geom_point(data = price_panel, colour = pal$main, size = 1.1) +
+    geom_col(data = revenue_panel, fill = pal$main, width = 0.7) +
+    geom_line(data = regret_panel, colour = pal$gold, linewidth = 1) +
+    facet_grid(metric ~ group, scales = "free_y", switch = "y") +
+    labs(title = title, subtitle = subtitle, x = "trial", y = NULL, caption = caption) +
+    theme(strip.placement = "outside")
 
-svglite::svglite("figures/epsilon_comparison.svg", width = 13, height = 6.4)
-print(g2)
-dev.off()
-cat("wrote figures/epsilon_comparison.svg\n")
+  svglite::svglite(out_file, width = width, height = 6.4)
+  print(g)
+  dev.off()
+  cat("wrote", out_file, "\n")
+}
+
+plot_grid(
+  eps_traj, eps_traj$eps_label,
+  title = "Epsilon-greedy: three constant rates plus one decaying schedule, same seed",
+  subtitle = "Constant epsilon pays exploration tax forever; 1/t can stop paying it, or lock in early — it's a coin flip",
+  caption = "Common random numbers across all four runs -- differences are the epsilon schedule, not luck. bandit-fundamentals.",
+  out_file = "figures/epsilon_comparison.svg"
+)
+
+# UCB1's exploration constant c plays epsilon's role: c=0.1 explores less
+# than the proven-safe bound, c=1.0 is the textbook Auer et al. bound,
+# c=4.0 explores well past it.
+ucb1_policies <- c("ucb1_0.1", "ucb1_1.0", "ucb1_4.0")
+ucb1_labels <- c("c = 0.1", "c = 1.0", "c = 4.0")
+ucb1_traj <- subset(traj, policy %in% ucb1_policies)
+ucb1_traj$c_label <- factor(ucb1_traj$policy, levels = ucb1_policies, labels = ucb1_labels)
+
+plot_grid(
+  ucb1_traj, ucb1_traj$c_label,
+  title = "UCB1: three exploration constants, same seed",
+  subtitle = "c=1.0 is the proven bound; at this horizon a smaller c wins on this seed, at the cost of the guarantee",
+  caption = "Common random numbers across all three runs -- differences are c, not luck. bandit-fundamentals.",
+  out_file = "figures/ucb1_comparison.svg",
+  width = 10
+)

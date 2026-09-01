@@ -1,5 +1,5 @@
-"""One run each of random, oracle, epsilon-greedy at three constant
-exploration rates, and epsilon-greedy with epsilon decaying as 1/t --
+"""One run each of random, oracle, epsilon-greedy (three constant rates
+plus epsilon decaying as 1/t), and UCB1 (three exploration constants) --
 step by step, not regret alone: the actual sequence of arms pulled,
 whether each pull converted, and the running cost of every choice
 against the true optimum.
@@ -10,8 +10,8 @@ import os
 
 import numpy as np
 
-from bandits.environment import PricingBandit
-from bandits.policies import EpsilonGreedy, OraclePolicy, RandomPolicy
+from bandits.environment import PRICES, PricingBandit
+from bandits.policies import UCB1, EpsilonGreedy, OraclePolicy, RandomPolicy
 from bandits.regret import cumulative_regret
 
 T = 120
@@ -59,6 +59,15 @@ def main() -> None:
         seed=2,
         name="epsilon_decay",
     )
+    # Same seed again -- UCB1's exploration constant c plays the same role
+    # epsilon did: c=0.1 explores less than the proven-safe bound, c=1.0 is
+    # the textbook Auer et al. bound, c=4.0 explores well past it.
+    for c in (0.1, 1.0, 4.0):
+        rows += run_one(
+            lambda rng, c=c: UCB1(5, reward_scale=PRICES.max(), c=c),
+            seed=2,
+            name=f"ucb1_{c}",
+        )
 
     fields = ["t", "policy", "price", "converted", "revenue", "cum_regret"]
     with open("data/trajectories.csv", "w", newline="") as f:
